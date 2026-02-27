@@ -1,0 +1,32 @@
+{
+    "name": "abdasis/laravel-duitku",
+    "description": "Laravel payment gateway integration for Duitku with polymorphic payable support.",
+    "keywords": ["laravel", "duitku", "payment", "gateway"],
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": "^8.2",
+        "illuminate/contracts": "^11.0|^12.0",
+        "illuminate/database": "^11.0|^12.0",
+        "illuminate/http": "^11.0|^12.0",
+        "illuminate/routing": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Abdasis\\Duitku\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Abdasis\\Duitku\\DuitkuServiceProvider"
+            ],
+            "aliases": {
+                "Duitku": "Abdasis\\Duitku\\Facades\\Duitku"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
