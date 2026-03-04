@@ -16,6 +16,7 @@ class Payment extends Model
         'duitku_order_id',
         'payment_url',
         'amount',
+        'admin_fee',
         'payment_method',
         'status',
         'result_code',
@@ -33,6 +34,7 @@ class Payment extends Model
     {
         return [
             'amount' => 'integer',
+            'admin_fee' => 'integer',
             'status' => PaymentStatus::class,
             'metadata' => 'array',
         ];

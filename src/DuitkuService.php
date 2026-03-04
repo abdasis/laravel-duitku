@@ -10,6 +10,7 @@ use Abdasis\Duitku\Events\PaymentSuccess;
 use Abdasis\Duitku\Exceptions\InvalidSignatureException;
 use Abdasis\Duitku\Models\Payment;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class DuitkuService
@@ -158,11 +159,25 @@ class DuitkuService
             default => PaymentStatus::Failed,
         };
 
+        $adminFee = 0;
+        if ($status === PaymentStatus::Success) {
+            try {
+                $transactionDetail = $this->client->checkTransaction($payment->merchant_order_id);
+                $adminFee = (int) ($transactionDetail['fee'] ?? 0);
+            } catch (\Throwable $e) {
+                Log::warning('Duitku: failed to fetch fee from checkTransaction', [
+                    'merchant_order_id' => $payment->merchant_order_id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
         $payment->update([
             'status' => $status,
             'result_code' => $callbackData['resultCode'],
             'reference' => $callbackData['reference'] ?? $payment->reference,
             'payment_method' => $callbackData['paymentCode'] ?? $payment->payment_method,
+            'admin_fee' => $adminFee,
         ]);
 
         $payment->refresh();
@@ -195,6 +210,7 @@ class DuitkuService
             $payment->update([
                 'status' => $status,
                 'reference' => $result['reference'] ?? $payment->reference,
+                'admin_fee' => (int) ($result['fee'] ?? $payment->admin_fee),
             ]);
 
             $payment->refresh();
