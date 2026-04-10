@@ -10,7 +10,11 @@ return new class extends Migration
     {
         $table = config('duitku.table_name', 'payments');
 
-        Schema::createIfNotExists($table, function (Blueprint $table) {
+        if (Schema::hasTable($table)) {
+            return;
+        }
+
+        Schema::create($table, function (Blueprint $table) {
             $table->id();
             $table->morphs('payable');
             $table->string('merchant_order_id')->unique();
